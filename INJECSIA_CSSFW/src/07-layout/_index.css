@@ -1,0 +1,235 @@
+/* ==========================================================================
+   INJECSIA · 07 · LAYOUT PRIMITIVES
+   Small, composable layout classes built on logical properties (RTL-ready).
+   ========================================================================== */
+@layer injecsia.layout {
+  /* --- Container ---------------------------------------------------------- */
+  .inj-container {
+    width: 100%;
+    max-width: var(--inj-container-width);
+    margin-inline: auto;
+    padding-inline: var(--inj-container-pad);
+  }
+
+  .inj-container-sm {
+    --inj-container-width: var(--inj-container-sm);
+  }
+
+  .inj-container-md {
+    --inj-container-width: var(--inj-container-md);
+  }
+
+  .inj-container-lg {
+    --inj-container-width: var(--inj-container-lg);
+  }
+
+  .inj-container-xl {
+    --inj-container-width: var(--inj-container-xl);
+  }
+
+  .inj-container-2xl {
+    --inj-container-width: var(--inj-container-2xl);
+  }
+
+  .inj-container-full {
+    --inj-container-width: 100%;
+  }
+
+  /* --- Prose -------------------------------------------------------------- */
+  .inj-prose {
+    max-width: var(--inj-measure);
+  }
+
+  .inj-prose > :first-child {
+    margin-block-start: 0;
+  }
+
+  .inj-prose > :last-child {
+    margin-block-end: 0;
+  }
+
+  .inj-prose :where(img, figure) {
+    max-width: 100%;
+  }
+
+  /* --- Flow & stack ------------------------------------------------------- */
+  .inj-flow > * + * {
+    margin-block-start: var(--inj-flow-space, var(--inj-space-4));
+  }
+
+  .inj-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--inj-stack-gap, var(--inj-space-4));
+  }
+
+  .inj-stack > * {
+    margin-block: 0;
+    min-width: 0;
+  }
+
+  .inj-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inj-cluster-gap, var(--inj-space-3));
+  }
+
+  .inj-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inj-space-2);
+  }
+
+  /* --- Sidebar & switcher -------------------------------------------------- */
+  .inj-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--inj-sidebar-gap, var(--inj-space-6));
+  }
+
+  .inj-sidebar > :first-child {
+    flex: 1 1 var(--inj-sidebar-width);
+    min-width: 0;
+  }
+
+  .inj-sidebar > :last-child {
+    flex: 999 1 0%;
+    min-width: 50%;
+  }
+
+  .inj-sidebar > *,
+  .inj-switcher > *,
+  .inj-cluster > *,
+  .inj-row > * {
+    min-width: 0;
+  }
+
+  .inj-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--inj-switcher-gap, var(--inj-space-4));
+  }
+
+  .inj-switcher > * {
+    flex-grow: 1;
+    flex-basis: calc((var(--inj-switcher-threshold) - 100%) * 999);
+  }
+
+  /* --- Cover (full-height page section) ---------------------------------- */
+  .inj-cover {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: calc(var(--inj-cover-min) - var(--inj-body-padding, 0px) - var(--inj-body-padding, 0px));
+  }
+
+  .inj-cover > :only-child {
+    grid-row: 1 / -1;
+    place-self: center;
+  }
+
+  .inj-cover-center {
+    display: grid;
+    place-items: center;
+    align-content: center;
+  }
+
+  /* --- Grid & centering --------------------------------------------------- */
+  .inj-grid {
+    display: grid;
+    gap: var(--inj-grid-gap, var(--inj-space-4));
+  }
+
+  .inj-grid > *,
+  .inj-flex > *,
+  .inj-inline-flex > * {
+    min-width: 0;
+  }
+
+  .inj-center {
+    display: grid;
+    place-items: center;
+  }
+
+  .inj-center-fixed {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--inj-cover-min) - var(--inj-body-padding, 0px) - var(--inj-body-padding, 0px));
+  }
+
+  /* --- Media frame -------------------------------------------------------- */
+  .inj-frame {
+    aspect-ratio: var(--inj-ratio);
+    overflow: hidden;
+    border-radius: var(--inj-radius-md);
+  }
+
+  .inj-frame > :where(img, video, iframe, object, embed) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+
+  .inj-reel {
+    display: flex;
+    gap: var(--inj-reel-gap, var(--inj-space-4));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-block-end: var(--inj-space-2);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .inj-reel > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  /* --- Inline icon + text ------------------------------------------------- */
+  .inj-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .inj-with-icon > svg {
+    width: var(--inj-icon-size);
+    height: var(--inj-icon-size);
+    flex: none;
+  }
+
+  /* --- Forms -------------------------------------------------------------- */
+  .inj-form-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--inj-space-4);
+  }
+
+  .inj-form-inline > * {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .inj-form-inline > :where(button, .inj-btn) {
+    flex: 0 0 auto;
+  }
+
+  /* --- Container queries -------------------------------------------------- */
+  .inj-cq {
+    container-type: inline-size;
+  }
+
+  /* --- Page shell --------------------------------------------------------- */
+  .inj-page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--inj-cover-min) - var(--inj-body-padding, 0px) - var(--inj-body-padding, 0px));
+  }
+
+  .inj-page > main {
+    flex: 1;
+  }
+}

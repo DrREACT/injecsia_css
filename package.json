@@ -1,0 +1,13 @@
+{
+  "name": "injecsia-workspace",
+  "version": "1.3.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node INJECSIA_CSSFW/tools/serve.mjs",
+    "start": "node INJECSIA_CSSFW/tools/serve.mjs",
+    "build": "node INJECSIA_CSSFW/tools/build.mjs",
+    "test": "node --test INJECSIA_CSSFW/tests/smoke.test.mjs",
+    "lint": "node INJECSIA_CSSFW/tools/audit.mjs && node --test INJECSIA_CSSFW/tests/smoke.test.mjs"
+  }
+}

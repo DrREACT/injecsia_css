@@ -1,0 +1,82 @@
+/* ==========================================================================
+   INJECSIA · 05 · STATES
+   Focus, validation, target, structural and logical pseudo-classes. The
+   framework never relies on colour alone: focus and invalid states always
+   change shape, weight or outline as well.
+   ========================================================================== */
+@layer injecsia.states {
+  /* --- Focus -------------------------------------------------------------- */
+  :focus-visible {
+    outline: var(--inj-focus-ring-width) solid var(--inj-color-focus);
+    outline-offset: var(--inj-focus-ring-offset);
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    border-radius: var(--inj-radius-xs);
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* --- Target ------------------------------------------------------------- */
+  :target {
+    animation: inj-highlight var(--inj-dur-slower) var(--inj-ease-out);
+  }
+
+  /* --- Form states -------------------------------------------------------- */
+  input:checked,
+  input:indeterminate {
+    accent-color: var(--inj-color-primary);
+  }
+
+  input:user-invalid,
+  select:user-invalid,
+  textarea:user-invalid {
+    border-color: var(--inj-color-danger);
+  }
+
+  input:user-invalid:focus-visible,
+  select:user-invalid:focus-visible,
+  textarea:user-invalid:focus-visible {
+    outline-color: var(--inj-color-danger);
+  }
+
+  input:out-of-range,
+  select:out-of-range {
+    border-color: var(--inj-color-warning);
+  }
+
+  input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
+  input:autofill,
+  input:-webkit-autofill {
+    -webkit-text-fill-color: var(--inj-color-fg);
+    -webkit-box-shadow: 0 0 0 1000px var(--inj-color-bg-subtle) inset;
+    box-shadow: 0 0 0 1000px var(--inj-color-bg-subtle) inset;
+    caret-color: var(--inj-color-fg);
+  }
+
+  /* --- Logical selectors --------------------------------------------------- */
+  label:has(input:checked) {
+    color: var(--inj-color-fg);
+  }
+
+  /* Field error visibility is defined in the components layer, after the
+     component's own display:none default. */
+
+  /* --- Structural defaults ------------------------------------------------ */
+  :where(ul, ol) > li:last-child > :last-child,
+  :where(article, section, aside, div) > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* --- Details & dialog ---------------------------------------------------- */
+  dialog:modal {
+    /* Native modal: prevent background scrolling in supporting browsers. */
+    overscroll-behavior: contain;
+  }
+}

@@ -1,0 +1,619 @@
+/* ==========================================================================
+   INJECSIA · 03 · ELEMENTS
+   Every HTML5 element gets a deliberate default: forms, buttons, selects,
+   dialogs, details, media, tables and the semantic sectioning elements.
+   ========================================================================== */
+@layer injecsia.elements {
+  /* --- Document structure ------------------------------------------------- */
+  main,
+  article,
+  section,
+  aside,
+  header,
+  footer,
+  nav,
+  figure,
+  figcaption,
+  details,
+  summary,
+  hgroup,
+  search,
+  address {
+    display: block;
+  }
+
+  search {
+    display: block;
+  }
+
+  /* --- Forms -------------------------------------------------------------- */
+  form {
+    display: grid;
+    gap: var(--inj-space-4);
+    margin-block: 0 var(--inj-space-4);
+  }
+
+  form:last-child {
+    margin-block-end: 0;
+  }
+
+  fieldset {
+    display: grid;
+    gap: var(--inj-space-3);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-lg);
+    padding: var(--inj-space-4) var(--inj-space-5) var(--inj-space-5);
+    min-inline-size: 0;
+  }
+
+  fieldset + fieldset {
+    margin-block-start: var(--inj-space-4);
+  }
+
+  legend {
+    padding-inline: var(--inj-space-2);
+    font-weight: var(--inj-fw-semibold);
+    color: var(--inj-color-fg);
+  }
+
+  label {
+    display: inline-block;
+    font-weight: var(--inj-fw-medium);
+    color: var(--inj-color-fg);
+    margin-block-end: var(--inj-space-1_5);
+  }
+
+  label:has(input[type="checkbox"], input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--inj-space-2);
+    min-height: var(--inj-target-size);
+    margin-block-end: 0;
+    font-weight: var(--inj-fw-normal);
+    cursor: pointer;
+  }
+
+  label:has(:required)::after,
+  label:has(+ :required)::after,
+  label:has(+ [aria-required="true"])::after {
+    content: " *";
+    color: var(--inj-color-danger);
+    font-weight: var(--inj-fw-bold);
+  }
+
+  :where(input[type="checkbox"]) + label,
+  :where(input[type="radio"]) + label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--inj-space-2);
+    min-height: var(--inj-target-size);
+    margin-block-end: 0;
+    font-weight: var(--inj-fw-normal);
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    max-width: 100%;
+  }
+
+  /* --- Text-like fields --------------------------------------------------- */
+  :where(
+      input:not([type]),
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="search"],
+      input[type="url"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="date"],
+      input[type="time"],
+      input[type="datetime-local"],
+      input[type="month"],
+      input[type="week"],
+      textarea,
+      select
+    ) {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--inj-target-size);
+    padding-block: var(--inj-space-2);
+    padding-inline: var(--inj-space-3);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-md);
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg);
+    font-family: inherit;
+    font-size: var(--inj-fs-base);
+    line-height: 1.5;
+    box-shadow: var(--inj-shadow-xs);
+    transition: border-color var(--inj-dur-fast) var(--inj-ease-out),
+      box-shadow var(--inj-dur-fast) var(--inj-ease-out),
+      background-color var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  :where(
+      input:not([type]),
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="search"],
+      input[type="url"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="date"],
+      input[type="time"],
+      input[type="datetime-local"],
+      input[type="month"],
+      input[type="week"],
+      textarea,
+      select
+    ):hover {
+    border-color: var(--inj-color-border-strong);
+  }
+
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    cursor: pointer;
+  }
+
+  textarea {
+    min-height: 6rem;
+    line-height: 1.5;
+  }
+
+  :where(input:disabled, textarea:disabled, select:disabled) {
+    background-color: var(--inj-color-bg-muted);
+    color: var(--inj-color-fg-subtle);
+    cursor: not-allowed;
+    opacity: 0.8;
+  }
+
+  :where(input[readonly], textarea[readonly]) {
+    background-color: var(--inj-color-bg-subtle);
+    color: var(--inj-color-fg-muted);
+  }
+
+  /* --- Select ------------------------------------------------------------- */
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 1.05rem) calc(50% + 1px),
+      calc(100% - 0.7rem) calc(50% + 1px);
+    background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  select[multiple],
+  select[size]:not([size="1"]) {
+    min-height: 8rem;
+    padding-inline-end: var(--inj-space-3);
+    background-image: none;
+    cursor: default;
+  }
+
+  [dir="rtl"] select {
+    background-position: 1.05rem calc(50% + 1px), 0.7rem calc(50% + 1px);
+  }
+
+  option,
+  optgroup {
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg);
+    font-family: inherit;
+  }
+
+  optgroup {
+    font-weight: var(--inj-fw-semibold);
+  }
+
+  /* --- Checkboxes & radios ------------------------------------------------ */
+  :where(input[type="checkbox"], input[type="radio"]) {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    margin: 0;
+    vertical-align: -0.15em;
+    accent-color: var(--inj-color-primary);
+    cursor: pointer;
+  }
+
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* --- Range -------------------------------------------------------------- */
+  :where(input[type="range"]) {
+    width: 100%;
+    min-height: var(--inj-target-size);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    accent-color: var(--inj-color-primary);
+    cursor: pointer;
+  }
+
+  input[type="range"]:focus-visible {
+    outline: var(--inj-focus-ring-width) solid var(--inj-color-focus);
+    outline-offset: var(--inj-focus-ring-offset);
+  }
+
+  /* --- File --------------------------------------------------------------- */
+  :where(input[type="file"]) {
+    width: 100%;
+    min-height: var(--inj-target-size);
+    padding: var(--inj-space-1_5) var(--inj-space-2);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-md);
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg-muted);
+    font-size: var(--inj-fs-base);
+    cursor: pointer;
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-inline-end: var(--inj-space-2);
+    padding: var(--inj-space-1_5) var(--inj-space-3);
+    border: 1px solid var(--inj-color-border-strong);
+    border-radius: var(--inj-radius-sm);
+    background-color: var(--inj-color-bg-subtle);
+    color: var(--inj-color-fg);
+    font: inherit;
+    font-size: var(--inj-fs-sm);
+    font-weight: var(--inj-fw-medium);
+    cursor: pointer;
+    transition: background-color var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  @media (hover: hover) {
+    input[type="file"]::file-selector-button:hover {
+      background-color: var(--inj-color-bg-muted);
+    }
+  }
+
+  /* --- Color -------------------------------------------------------------- */
+  :where(input[type="color"]) {
+    width: 3.5rem;
+    height: var(--inj-target-size);
+    padding: var(--inj-space-1);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-md);
+    background-color: var(--inj-color-bg);
+    cursor: pointer;
+  }
+
+  input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: var(--inj-radius-sm);
+  }
+
+  input[type="color"]::-moz-color-swatch {
+    border: 0;
+    border-radius: var(--inj-radius-sm);
+  }
+
+  /* --- Buttons ------------------------------------------------------------ */
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .inj-btn, [role="button"]) {
+    --inj-btn-bg: var(--inj-color-primary);
+    --inj-btn-bg-hover: var(--inj-color-primary-hover);
+    --inj-btn-bg-active: var(--inj-color-primary-active);
+    --inj-btn-fg: var(--inj-color-on-primary);
+    --inj-btn-border: transparent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: var(--inj-target-size);
+    min-width: var(--inj-target-size);
+    padding-block: var(--inj-space-2);
+    padding-inline: var(--inj-space-4);
+    border: 1px solid var(--inj-btn-border);
+    border-radius: var(--inj-radius-md);
+    background-color: var(--inj-btn-bg);
+    color: var(--inj-btn-fg);
+    font-family: inherit;
+    font-size: var(--inj-fs-base);
+    font-weight: var(--inj-fw-semibold);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: var(--inj-shadow-xs);
+    transition: background-color var(--inj-dur-fast) var(--inj-ease-out),
+      border-color var(--inj-dur-fast) var(--inj-ease-out),
+      color var(--inj-dur-fast) var(--inj-ease-out),
+      box-shadow var(--inj-dur-fast) var(--inj-ease-out),
+      transform var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  :where(a.inj-btn:any-link) {
+    color: var(--inj-btn-fg);
+    text-decoration: none;
+  }
+
+  :where(a.inj-btn:is(:hover, :active, :visited, :focus-visible)) {
+    color: var(--inj-btn-fg);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    :where(button, input[type="button"], input[type="submit"], input[type="reset"], .inj-btn, [role="button"]):hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--inj-btn-bg-hover);
+      box-shadow: var(--inj-shadow-md);
+    }
+  }
+
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .inj-btn, [role="button"]):active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--inj-btn-bg-active);
+    box-shadow: none;
+    transform: translateY(1px);
+  }
+
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .inj-btn, [role="button"]):disabled,
+  :where(button, .inj-btn, [role="button"])[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  button[aria-busy="true"],
+  .inj-btn[aria-busy="true"],
+  [role="button"][aria-busy="true"] {
+    cursor: progress;
+  }
+
+  /* --- Output, progress & meter ------------------------------------------ */
+  output {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  progress,
+  meter {
+    display: block;
+    width: 100%;
+    height: 0.75rem;
+    border: 0;
+    border-radius: var(--inj-radius-full);
+    background-color: var(--inj-color-bg-muted);
+    overflow: hidden;
+    accent-color: var(--inj-color-primary);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  progress::-webkit-progress-bar {
+    background-color: var(--inj-color-bg-muted);
+    border-radius: var(--inj-radius-full);
+  }
+
+  progress::-webkit-progress-value {
+    background-color: var(--inj-color-primary);
+    border-radius: var(--inj-radius-full);
+    transition: width var(--inj-dur-base) var(--inj-ease-out);
+  }
+
+  progress::-moz-progress-bar {
+    background-color: var(--inj-color-primary);
+    border-radius: var(--inj-radius-full);
+  }
+
+  meter::-webkit-meter-bar {
+    background-color: var(--inj-color-bg-muted);
+    border: 0;
+    border-radius: var(--inj-radius-full);
+  }
+
+  meter::-webkit-meter-optimum-value {
+    background-color: var(--inj-color-success);
+    border-radius: var(--inj-radius-full);
+  }
+
+  meter::-webkit-meter-suboptimum-value {
+    background-color: var(--inj-color-warning);
+    border-radius: var(--inj-radius-full);
+  }
+
+  meter::-webkit-meter-even-less-good-value {
+    background-color: var(--inj-color-danger);
+    border-radius: var(--inj-radius-full);
+  }
+
+  meter::-moz-meter-bar {
+    background-color: var(--inj-color-success);
+    border-radius: var(--inj-radius-full);
+  }
+
+  /* --- Details & summary -------------------------------------------------- */
+  details {
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-md);
+    background-color: var(--inj-color-bg);
+    margin-block: 0 var(--inj-space-3);
+  }
+
+  details > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--inj-space-2);
+    min-height: var(--inj-target-size);
+    padding: var(--inj-space-3) var(--inj-space-4);
+    border-radius: var(--inj-radius-md);
+    font-weight: var(--inj-fw-semibold);
+    color: var(--inj-color-fg);
+    list-style: none;
+    user-select: none;
+    transition: background-color var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details > summary::marker {
+    content: "";
+  }
+
+  details > summary::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    flex: none;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  details[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  [dir="rtl"] details:not([open]) > summary::before {
+    transform: rotate(135deg);
+  }
+
+  @media (hover: hover) {
+    details > summary:hover {
+      background-color: var(--inj-color-bg-subtle);
+    }
+  }
+
+  details[open] > summary {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-block-end: 1px solid var(--inj-color-border);
+  }
+
+  details > :not(summary) {
+    margin-inline: var(--inj-space-4);
+  }
+
+  details > :not(summary):last-child {
+    margin-block-end: var(--inj-space-4);
+  }
+
+  details > :not(summary):first-of-type {
+    margin-block-start: var(--inj-space-3);
+  }
+
+  details[open] > summary + * {
+    animation: inj-fade-in-down var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  details details {
+    margin-block: var(--inj-space-2);
+  }
+
+  /* --- Dialog ------------------------------------------------------------- */
+  dialog {
+    margin: auto;
+    width: min(32rem, calc(100% - 2rem));
+    max-width: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    padding: var(--inj-space-6);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-lg);
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg);
+    box-shadow: var(--inj-shadow-2xl);
+  }
+
+  dialog::backdrop {
+    background-color: var(--inj-color-overlay);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+
+  dialog[open] {
+    animation: inj-fade-in-scale var(--inj-dur-base) var(--inj-ease-out);
+  }
+
+  dialog > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* --- Media -------------------------------------------------------------- */
+  iframe {
+    width: 100%;
+    border: 0;
+    border-radius: var(--inj-radius-md);
+  }
+
+  video {
+    width: 100%;
+    border-radius: var(--inj-radius-md);
+  }
+
+  audio {
+    width: 100%;
+    min-height: var(--inj-target-size);
+  }
+
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  object,
+  embed {
+    max-width: 100%;
+  }
+
+  /* --- Deprecated elements (normalised, not encouraged) ------------------ */
+  marquee {
+    display: block;
+    overflow: hidden;
+  }
+
+  center {
+    display: block;
+    text-align: center;
+  }
+
+  font {
+    font: inherit;
+    color: inherit;
+  }
+}

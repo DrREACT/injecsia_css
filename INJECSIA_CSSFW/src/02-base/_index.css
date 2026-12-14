@@ -1,0 +1,438 @@
+/* ==========================================================================
+   INJECSIA · 02 · BASE
+   Sensible defaults for every text-level, grouping and table element. Write
+   plain HTML and it already looks intentional.
+   ========================================================================== */
+@layer injecsia.base {
+  html {
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg);
+    font-family: var(--inj-font-sans);
+    font-size: 100%;
+    line-height: var(--inj-lh-base);
+    accent-color: var(--inj-color-primary);
+  }
+
+  body {
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg);
+    font-family: var(--inj-font-sans);
+    font-size: var(--inj-fs-base);
+    line-height: var(--inj-lh-base);
+    padding: var(--inj-body-padding);
+  }
+
+  /* --- Headings ----------------------------------------------------------- */
+  :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--inj-color-fg);
+    font-family: var(--inj-font-display);
+    font-weight: var(--inj-fw-bold);
+    line-height: var(--inj-lh-tight);
+    letter-spacing: var(--inj-ls-tight);
+    margin-block: 1.5em 0.5em;
+    text-wrap: balance;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6):first-child {
+    margin-block-start: 0;
+  }
+
+  h1 {
+    font-size: var(--inj-fs-4xl);
+  }
+
+  h2 {
+    font-size: var(--inj-fs-3xl);
+  }
+
+  h3 {
+    font-size: var(--inj-fs-2xl);
+  }
+
+  h4 {
+    font-size: var(--inj-fs-xl);
+  }
+
+  h5 {
+    font-size: var(--inj-fs-lg);
+  }
+
+  h6 {
+    font-size: var(--inj-fs-base);
+    text-transform: uppercase;
+    letter-spacing: var(--inj-ls-widest);
+    color: var(--inj-color-fg-muted);
+  }
+
+  hgroup {
+    margin-block: 0 1em;
+  }
+
+  hgroup :where(h1, h2, h3, h4, h5, h6) {
+    margin-block: 0;
+  }
+
+  hgroup > :last-child:not(:first-child) {
+    color: var(--inj-color-fg-muted);
+    font-size: var(--inj-fs-lg);
+    font-weight: var(--inj-fw-normal);
+  }
+
+  /* --- Paragraphs & flow -------------------------------------------------- */
+  p {
+    margin-block: 0 var(--inj-space-4);
+    text-wrap: pretty;
+  }
+
+  p:last-child,
+  p:only-child {
+    margin-block-end: 0;
+  }
+
+  strong,
+  b {
+    font-weight: var(--inj-fw-bold);
+  }
+
+  em,
+  i,
+  cite,
+  dfn {
+    font-style: italic;
+  }
+
+  dfn {
+    font-weight: var(--inj-fw-semibold);
+  }
+
+  small {
+    font-size: 0.875em;
+  }
+
+  s,
+  del {
+    text-decoration: line-through;
+    text-decoration-thickness: from-font;
+  }
+
+  ins {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  u {
+    text-underline-offset: 0.15em;
+  }
+
+  mark {
+    background-color: var(--inj-color-warning-soft);
+    color: var(--inj-color-fg);
+    border-radius: var(--inj-radius-xs);
+    padding: 0.05em 0.25em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  abbr[title] {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    cursor: help;
+  }
+
+  sub,
+  sup {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  q {
+    quotes: "\201C" "\201D" "\2018" "\2019";
+  }
+
+  q::before {
+    content: open-quote;
+  }
+
+  q::after {
+    content: close-quote;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  address {
+    font-style: normal;
+    line-height: var(--inj-lh-base);
+  }
+
+  /* --- Links -------------------------------------------------------------- */
+  :where(a:any-link) {
+    color: var(--inj-color-link);
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+    transition: color var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  :where(a:visited) {
+    color: var(--inj-color-visited);
+  }
+
+  @media (hover: hover) {
+    :where(a:any-link:hover) {
+      color: var(--inj-color-link-hover);
+      text-decoration-thickness: 0.125em;
+    }
+  }
+
+  :where(a:active) {
+    color: var(--inj-color-primary-active);
+  }
+
+  /* --- Lists -------------------------------------------------------------- */
+  ul,
+  ol,
+  menu {
+    padding-inline-start: 1.5em;
+    margin-block: 0 var(--inj-space-4);
+  }
+
+  ul,
+  ol {
+    list-style-position: outside;
+  }
+
+  menu {
+    list-style: none;
+  }
+
+  :where(ul, ol) :where(ul, ol) {
+    margin-block: var(--inj-space-1) 0;
+  }
+
+  li + li {
+    margin-block-start: var(--inj-space-1);
+  }
+
+  li::marker {
+    color: var(--inj-color-fg-subtle);
+  }
+
+  dt {
+    font-weight: var(--inj-fw-semibold);
+    color: var(--inj-color-fg);
+  }
+
+  dt + dt {
+    margin-block-start: var(--inj-space-2);
+  }
+
+  dd {
+    margin-inline-start: 1.5em;
+    color: var(--inj-color-fg-muted);
+  }
+
+  dd + dt {
+    margin-block-start: var(--inj-space-3);
+  }
+
+  /* --- Quotes ------------------------------------------------------------- */
+  blockquote {
+    margin-block: 0 var(--inj-space-4);
+    padding-inline-start: var(--inj-space-4);
+    border-inline-start: 0.25rem solid var(--inj-color-primary);
+    color: var(--inj-color-fg-muted);
+    font-style: italic;
+  }
+
+  blockquote > :last-child {
+    margin-block-end: 0;
+  }
+
+  blockquote cite,
+  blockquote footer {
+    display: block;
+    margin-block-start: var(--inj-space-2);
+    color: var(--inj-color-fg-subtle);
+    font-size: var(--inj-fs-sm);
+    font-style: normal;
+  }
+
+  /* --- Code & preformatted ------------------------------------------------ */
+  code,
+  kbd,
+  var {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--inj-font-mono);
+    font-size: 0.9em;
+  }
+
+  code {
+    background-color: var(--inj-color-bg-subtle);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-sm);
+    padding: 0.1em 0.35em;
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    direction: ltr;
+    text-align: left;
+    background-color: var(--inj-color-bg-subtle);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-md);
+    padding: var(--inj-space-4);
+    margin-block: 0 var(--inj-space-4);
+    overflow: auto;
+    line-height: 1.6;
+    tab-size: 2;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  pre code {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+    white-space: pre;
+  }
+
+  kbd {
+    background-color: var(--inj-color-bg-muted);
+    border: 1px solid var(--inj-color-border-strong);
+    border-block-end-width: 2px;
+    border-radius: var(--inj-radius-sm);
+    padding: 0.1em 0.4em;
+    color: var(--inj-color-fg);
+    font-size: 0.85em;
+    font-weight: var(--inj-fw-medium);
+  }
+
+  var {
+    font-family: var(--inj-font-mono);
+    font-style: italic;
+  }
+
+  samp {
+    color: var(--inj-color-fg-muted);
+  }
+
+  /* --- Tables ------------------------------------------------------------- */
+  table {
+    width: 100%;
+    margin-block: 0 var(--inj-space-6);
+    font-size: var(--inj-fs-sm);
+    vertical-align: top;
+  }
+
+  caption {
+    caption-side: top;
+    padding-block: var(--inj-space-2);
+    color: var(--inj-color-fg-muted);
+    font-size: var(--inj-fs-sm);
+    text-align: start;
+  }
+
+  th {
+    text-align: start;
+    font-weight: var(--inj-fw-semibold);
+    color: var(--inj-color-fg);
+    padding: var(--inj-space-2_5) var(--inj-space-3);
+    border-block-end: 2px solid var(--inj-color-border-strong);
+    vertical-align: bottom;
+  }
+
+  td {
+    padding: var(--inj-space-2_5) var(--inj-space-3);
+    border-block-end: 1px solid var(--inj-color-border);
+    vertical-align: top;
+  }
+
+  tbody tr {
+    transition: background-color var(--inj-dur-fast) var(--inj-ease-out);
+  }
+
+  @media (hover: hover) {
+    tbody tr:hover {
+      background-color: var(--inj-color-bg-muted);
+    }
+  }
+
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  tfoot td,
+  tfoot th {
+    border-block-start: 2px solid var(--inj-color-border-strong);
+    border-block-end: 0;
+    font-weight: var(--inj-fw-semibold);
+  }
+
+  /* --- Media & figures ---------------------------------------------------- */
+  figure {
+    margin-block: 0 var(--inj-space-6);
+  }
+
+  figure img,
+  figure video {
+    border-radius: var(--inj-radius-md);
+  }
+
+  figcaption {
+    margin-block-start: var(--inj-space-2);
+    color: var(--inj-color-fg-muted);
+    font-size: var(--inj-fs-sm);
+  }
+
+  img,
+  video {
+    border-radius: var(--inj-radius-sm);
+  }
+
+  /* --- Rules & selection -------------------------------------------------- */
+  hr {
+    border: 0;
+    border-block-start: 1px solid var(--inj-color-border);
+    height: 0;
+    margin-block: var(--inj-space-8);
+  }
+
+  ::selection {
+    background-color: var(--inj-color-selection-bg);
+    color: var(--inj-color-selection-fg);
+  }
+
+  ::placeholder {
+    color: var(--inj-color-fg-subtle);
+    opacity: 1;
+  }
+
+  /* --- Scrollbars (progressive) ------------------------------------------ */
+  @supports (scrollbar-width: thin) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--inj-color-border-strong) transparent;
+    }
+  }
+}

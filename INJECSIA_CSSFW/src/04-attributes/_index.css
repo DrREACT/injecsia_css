@@ -1,0 +1,205 @@
+/* ==========================================================================
+   INJECSIA · 04 · ATTRIBUTES
+   HTML attributes are the API. State lives in markup (`disabled`, `aria-*`,
+   `popover`, `contenteditable`), so JavaScript only has to toggle attributes.
+   ========================================================================== */
+@layer injecsia.attributes {
+  /* --- Presence & inertness ---------------------------------------------- */
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
+  }
+
+  [inert] {
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* --- Disabled & read-only ---------------------------------------------- */
+  :where([disabled], [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
+  [aria-disabled="true"] {
+    opacity: 0.6;
+  }
+
+  [aria-disabled="true"]:focus-visible {
+    outline-style: dashed;
+  }
+
+  :where(input, textarea, select)[readonly],
+  [aria-readonly="true"] {
+    background-color: var(--inj-color-bg-subtle);
+  }
+
+  /* --- Validation --------------------------------------------------------- */
+  [aria-invalid="true"] {
+    border-color: var(--inj-color-danger);
+  }
+
+  [aria-invalid="true"]:focus-visible {
+    outline-color: var(--inj-color-danger);
+  }
+
+  [aria-errormessage] {
+    color: var(--inj-color-danger);
+  }
+
+  label:has([aria-required="true"])::after {
+    content: " *";
+    color: var(--inj-color-danger);
+    font-weight: var(--inj-fw-bold);
+  }
+
+  /* --- Busy --------------------------------------------------------------- */
+  [aria-busy="true"] {
+    cursor: progress;
+  }
+
+  /* --- Current item & selection ------------------------------------------ */
+  a[aria-current] {
+    color: var(--inj-color-primary);
+    font-weight: var(--inj-fw-semibold);
+    text-decoration-thickness: 0.125em;
+  }
+
+  [aria-selected="true"] {
+    color: var(--inj-color-primary);
+    font-weight: var(--inj-fw-semibold);
+  }
+
+  [aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  /* --- ARIA roles that need a visual baseline ---------------------------- */
+  [role="link"] {
+    color: var(--inj-color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  /* --- Sortable table headers -------------------------------------------- */
+  th[aria-sort="ascending"]::after {
+    content: " \25B2";
+    font-size: 0.7em;
+    color: var(--inj-color-primary);
+  }
+
+  th[aria-sort="descending"]::after {
+    content: " \25BC";
+    font-size: 0.7em;
+    color: var(--inj-color-primary);
+  }
+
+  /* --- Contenteditable ---------------------------------------------------- */
+  [contenteditable="true"],
+  [contenteditable=""] {
+    min-height: var(--inj-target-size);
+    padding: var(--inj-space-2) var(--inj-space-3);
+    border: 1px dashed var(--inj-color-border-strong);
+    border-radius: var(--inj-radius-md);
+    background-color: var(--inj-color-bg-subtle);
+  }
+
+  [contenteditable="true"]:focus-visible,
+  [contenteditable=""]:focus-visible {
+    border-style: solid;
+    border-color: var(--inj-color-focus);
+    outline: var(--inj-focus-ring-width) solid var(--inj-color-focus);
+    outline-offset: var(--inj-focus-ring-offset);
+  }
+
+  [contenteditable="true"]:empty::before,
+  [contenteditable=""]:empty::before {
+    content: attr(data-placeholder);
+    color: var(--inj-color-fg-subtle);
+    pointer-events: none;
+  }
+
+  /* --- Dragging ----------------------------------------------------------- */
+  [draggable="true"] {
+    cursor: grab;
+  }
+
+  [draggable="true"]:active {
+    cursor: grabbing;
+  }
+
+  /* --- Popover API -------------------------------------------------------- */
+  [popover] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    max-width: min(32rem, calc(100% - 2rem));
+    height: fit-content;
+    max-height: calc(100% - 2rem);
+    padding: var(--inj-space-4) var(--inj-space-5);
+    border: 1px solid var(--inj-color-border);
+    border-radius: var(--inj-radius-lg);
+    background-color: var(--inj-color-bg);
+    color: var(--inj-color-fg);
+    box-shadow: var(--inj-shadow-2xl);
+    overflow: auto;
+  }
+
+  [popover]::backdrop {
+    background-color: var(--inj-color-overlay);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  [popover]:popover-open {
+    animation: inj-fade-in-scale var(--inj-dur-base) var(--inj-ease-out);
+  }
+
+  /* Older engines do not know the Popover API: never leave a stray panel. */
+  @supports not selector(:popover-open) {
+    [popover] {
+      display: none;
+    }
+  }
+
+  /* --- Direction & language ---------------------------------------------- */
+  [dir="rtl"] {
+    direction: rtl;
+    text-align: start;
+  }
+
+  [dir="ltr"] {
+    direction: ltr;
+    text-align: start;
+  }
+
+  /* Letter-spacing can break Arabic/Persian/Urdu joining; reset it there. */
+  :where([dir="rtl"], [lang="ar"], [lang="fa"], [lang="ur"], [lang="he"])
+    :where(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: normal;
+  }
+
+  /* --- Data-attribute conventions ---------------------------------------- */
+  [data-align="center"] {
+    text-align: center;
+  }
+
+  [data-align="end"] {
+    text-align: end;
+  }
+
+  /* --- Global presentation attributes ------------------------------------ */
+  [translate="no"] {
+    /* Browsers already skip translation; this is a hook for tooling. */
+    hyphens: manual;
+  }
+
+  [inert] :focus-visible {
+    outline: none;
+  }
+}
