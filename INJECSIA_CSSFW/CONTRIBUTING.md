@@ -15,10 +15,10 @@ asılılıqsızdır — başlamaq üçün `npm install` lazım deyil.
 git clone <repo>
 cd injecsia
 npm run build     # dist/ və docs/assets/animations.generated.js
-npm run dev       # http://localhost:4173/docs/
+npm run dev       # http://localhost:3000/docs/
 npm test          # node:test smoke testləri
 npm run audit     # ölçü büdcələri və struktur yoxlamaları
-npm run check     # build + audit + test
+npm run check     # build + audit + bütün test dəstləri
 ```
 
 Build sıfır asılılıqla işləyir: `tools/build.mjs` faylları birləşdirir,

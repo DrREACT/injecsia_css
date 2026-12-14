@@ -95,6 +95,7 @@
       --inj-color-on-primary: #1e1b4b;
 
       --inj-color-secondary: #94a3b8;
+      --inj-color-secondary-hover: #cbd5e1;
       --inj-color-on-secondary: #0f172a;
 
       --inj-color-success: #34d399;
@@ -237,15 +238,19 @@
     --inj-color-success: #166534;
     --inj-color-success-hover: #14532d;
     --inj-color-success-active: #052e16;
+    --inj-color-on-success: #ffffff;
     --inj-color-warning: #92400e;
     --inj-color-warning-hover: #78350f;
     --inj-color-warning-active: #652c0a;
+    --inj-color-on-warning: #ffffff;
     --inj-color-danger: #b91c1c;
     --inj-color-danger-hover: #991b1b;
     --inj-color-danger-active: #7f1d1d;
+    --inj-color-on-danger: #ffffff;
     --inj-color-info: #075985;
     --inj-color-info-hover: #0c4a6e;
     --inj-color-info-active: #082f49;
+    --inj-color-on-info: #ffffff;
 
     --inj-color-primary-soft: #f6e6d8;
     --inj-color-success-soft: #e7f0e0;

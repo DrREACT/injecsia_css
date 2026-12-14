@@ -3,24 +3,22 @@
  * INJECSIA build — zero dependencies.
  *
  * Concatenates the layered source files, generates the combinatorial
- * utilities, produces every distribution bundle plus minified copies, and
- * writes machine-readable statistics used by the audit script.
+ * utilities, produces every distribution bundle plus minified copies using
+ * atomic staging, and writes deterministic statistics for audit & CI.
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, rename, rm, stat, chmod } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateUtilities, generateAnimationUtilities, extractKeyframeNames } from './generate.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const THIS_FILE = fileURLToPath(import.meta.url);
+const ROOT = path.resolve(path.dirname(THIS_FILE), '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const DOCS = path.join(ROOT, 'docs');
 
-const VERSION = '1.3.7';
-const BUILD = '3117';
-const CODENAME = 'Delta';
-const BRAND = '!NJECS!A';
 const LAYERS = [
   'reset',
   'tokens',
@@ -58,14 +56,36 @@ const PARTS = [
   { key: 'states', files: ['05-states/_index.css'] },
   { key: 'layout', files: ['07-layout/_index.css'] },
   { key: 'components', files: ['11-components/_index.css'] },
-  { key: 'animations', files: ['06-animations/_keyframes.css', '06-animations/_utilities.css', '06-animations/_reduced-motion.css'] },
+  {
+    key: 'animations',
+    files: [
+      '06-animations/_keyframes.css',
+      '06-animations/_utilities.css',
+      '06-animations/_reduced-motion.css',
+    ],
+  },
   { key: 'utilities', files: ['08-utilities/_index.css'] },
   { key: 'themes', files: ['09-themes/_index.css'] },
   { key: 'responsive', files: ['10-responsive/_index.css'] },
 ];
 
 const SUBSETS = {
-  full: ['reset', 'tokens', 'base', 'elements', 'attributes', 'states', 'layout', 'components', 'animations', 'anim-utils', 'utilities', 'utilities-generated', 'themes', 'responsive'],
+  full: [
+    'reset',
+    'tokens',
+    'base',
+    'elements',
+    'attributes',
+    'states',
+    'layout',
+    'components',
+    'animations',
+    'anim-utils',
+    'utilities',
+    'utilities-generated',
+    'themes',
+    'responsive',
+  ],
   core: ['reset', 'tokens', 'base', 'elements', 'attributes', 'states', 'themes'],
   tokens: ['tokens'],
   reset: ['reset'],
@@ -89,7 +109,7 @@ const read = (rel) => readFile(path.join(SRC, rel), 'utf8');
  * whitespace that descendant selectors and calc()/media queries require, and
  * strips comments and the final semicolon of every block.
  */
-function minify(css) {
+export function minify(css) {
   let out = '';
   let quote = null;
 
@@ -146,6 +166,14 @@ function gzipSize(text) {
   return gzipSync(Buffer.from(text, 'utf8'), { level: 9 }).length;
 }
 
+function sha256(textOrBuffer) {
+  return createHash('sha256').update(textOrBuffer).digest('hex');
+}
+
+function sri384(textOrBuffer) {
+  return `sha384-${createHash('sha384').update(textOrBuffer).digest('base64')}`;
+}
+
 function countClasses(css) {
   const names = new Set();
   const re = /\.(inj-[a-zA-Z0-9_-]+)/g;
@@ -154,13 +182,51 @@ function countClasses(css) {
   return names.size;
 }
 
+async function loadPackageMeta() {
+  const pkgPath = path.join(ROOT, 'package.json');
+  const pkg = JSON.parse(await readFile(pkgPath, 'utf8'));
+  const meta = pkg.injecsia ?? {};
+
+  return {
+    name: pkg.name || 'injecsia',
+    version: pkg.version || '1.3.7',
+    license: pkg.license || 'MIT',
+    author: pkg.author || 'INFECSIA',
+    brand: meta.displayName || '!NJECS!A',
+    codename: meta.codename || 'Delta',
+    build: meta.build || '3117',
+  };
+}
+
+async function computeDeterministicTimestamp() {
+  const epochEnv = process.env.SOURCE_DATE_EPOCH;
+  if (epochEnv !== undefined && epochEnv !== '' && /^\d+$/.test(epochEnv)) {
+    return new Date(Number(epochEnv) * 1000).toISOString();
+  }
+
+  const inputPaths = [
+    path.join(ROOT, 'package.json'),
+    THIS_FILE,
+    path.join(ROOT, 'tools', 'generate.mjs'),
+    ...PARTS.flatMap((part) => part.files.map((file) => path.join(SRC, file))),
+  ];
+
+  const stats = await Promise.all(inputPaths.map((file) => stat(file)));
+  const maxMtimeMs = Math.max(...stats.map((item) => Math.floor(item.mtimeMs)));
+  return new Date(maxMtimeMs).toISOString();
+}
+
 async function assemble(keys, animationNames) {
   const chunks = [];
 
   for (const part of PARTS) {
     if (!keys.includes(part.key)) continue;
     for (const file of part.files) {
-      chunks.push((await read(file)).trim());
+      try {
+        chunks.push((await read(file)).trim());
+      } catch (error) {
+        throw new Error(`Failed reading source file src/${file}: ${error.message}`);
+      }
     }
   }
 
@@ -174,13 +240,49 @@ async function assemble(keys, animationNames) {
   return `${LAYER_STATEMENT}\n\n${chunks.join('\n\n')}\n`;
 }
 
-function banner(extra = '') {
-  return `/*! ${BRAND} v${VERSION} "${CODENAME}" build ${BUILD} | MIT | universal, classless-first CSS framework${extra ? ` | ${extra}` : ''} */\n`;
+function makeBanner(meta, extra = '') {
+  return `/*! ${meta.brand} v${meta.version} "${meta.codename}" build ${meta.build} | ${meta.license} | universal, classless-first CSS framework${extra ? ` | ${extra}` : ''} */\n`;
 }
 
-async function main() {
-  await mkdir(DIST, { recursive: true });
-  await mkdir(path.join(DOCS, 'assets'), { recursive: true });
+async function replaceDirAtomically(stagingDir, targetDir) {
+  const backupDir = path.join(
+    path.dirname(targetDir),
+    `.dist-backup-${process.pid}-${Date.now()}`
+  );
+  let movedExisting = false;
+
+  try {
+    try {
+      await stat(targetDir);
+      await rename(targetDir, backupDir);
+      movedExisting = true;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+
+    await rename(stagingDir, targetDir);
+
+    if (movedExisting) {
+      await rm(backupDir, { recursive: true, force: true });
+    }
+  } catch (error) {
+    if (movedExisting) {
+      await rename(backupDir, targetDir).catch(() => {});
+    }
+    throw error;
+  }
+}
+
+export async function build({
+  quiet = false,
+  outDir = DIST,
+  animJsPath = path.join(DOCS, 'assets', 'animations.generated.js'),
+} = {}) {
+  const meta = await loadPackageMeta();
+  const generatedAt = await computeDeterministicTimestamp();
+
+  await mkdir(path.dirname(outDir), { recursive: true });
+  await mkdir(path.dirname(animJsPath), { recursive: true });
 
   const animationSource = await read('06-animations/_keyframes.css');
   const animationNames = extractKeyframeNames(animationSource);
@@ -189,85 +291,114 @@ async function main() {
     throw new Error(`Expected 100+ keyframes, found ${animationNames.length}`);
   }
 
-  const stats = {
-    name: 'injecsia',
-    displayName: BRAND,
-    author: 'INFECSIA',
-    version: VERSION,
-    build: BUILD,
-    codename: CODENAME,
-    generatedAt: new Date().toISOString(),
-    keyframes: animationNames.length,
-    animations: animationNames,
-    layers: LAYERS,
-    files: [],
-    budgets: {
-      coreGzip: 15 * 1024,
-      coreUtilitiesGzip: 30 * 1024,
-      fullGzip: 50 * 1024,
-    },
-  };
+  const stagingDir = await mkdtemp(path.join(path.dirname(outDir), '.dist-staging-'));
+  await chmod(stagingDir, 0o755);
 
-  for (const [key, fileName] of Object.entries(OUTPUTS)) {
-    const css = banner() + (await assemble(SUBSETS[key], animationNames));
-    const min = banner() + minify(css);
-    const rel = `dist/${fileName}`;
-    const minRel = rel.replace(/\.css$/, '.min.css');
-
-    await writeFile(path.join(ROOT, rel), css);
-    await writeFile(path.join(ROOT, minRel), min);
-
-    const record = {
-      name: fileName,
-      min: path.basename(minRel),
-      raw: Buffer.byteLength(css),
-      minified: Buffer.byteLength(min),
-      gzip: gzipSize(min),
-      gzipRaw: gzipSize(css),
+  try {
+    const stats = {
+      name: meta.name,
+      displayName: meta.brand,
+      author: meta.author,
+      version: meta.version,
+      build: meta.build,
+      codename: meta.codename,
+      generatedAt,
+      reproducible: true,
+      keyframes: animationNames.length,
+      animations: animationNames,
+      layers: LAYERS,
+      files: [],
+      budgets: {
+        coreGzip: 15 * 1024,
+        coreUtilitiesGzip: 30 * 1024,
+        fullGzip: 50 * 1024,
+      },
     };
-    stats.files.push(record);
-  }
 
-  // The layer-only bundle is the full build with a different name. It exists
-  // for consumers that want to import the framework as one explicit layer.
-  const fullCss = await readFile(path.join(DIST, 'injecsia.css'), 'utf8');
-  await writeFile(path.join(DIST, 'injecsia.layers.css'), fullCss);
+    const bannerText = makeBanner(meta);
+    const assembled = new Map();
 
-  const fullMin = await readFile(path.join(DIST, 'injecsia.min.css'), 'utf8');
-  stats.classes = countClasses(fullMin);
-  stats.full = {
-    raw: Buffer.byteLength(fullCss),
-    gzip: gzipSize(fullMin),
-  };
+    for (const [key, fileName] of Object.entries(OUTPUTS)) {
+      const css = bannerText + (await assemble(SUBSETS[key], animationNames));
+      const min = bannerText + minify(css);
+      const minName = fileName.replace(/\.css$/, '.min.css');
 
-  // Conventional combined name for the documented "core + utilities" budget.
-  const coreMin = await readFile(path.join(DIST, 'injecsia.core.min.css'));
-  const utilitiesMin = await readFile(path.join(DIST, 'injecsia.utilities.min.css'));
-  stats.corePlusUtilitiesGzip = gzipSize(Buffer.concat([coreMin, utilitiesMin]));
+      await writeFile(path.join(stagingDir, fileName), css, 'utf8');
+      await writeFile(path.join(stagingDir, minName), min, 'utf8');
 
-  stats.files.sort((a, b) => b.raw - a.raw);
-  await writeFile(path.join(DIST, 'stats.json'), `${JSON.stringify(stats, null, 2)}\n`);
+      assembled.set(fileName, css);
+      assembled.set(minName, min);
 
-  // Documentation helpers ---------------------------------------------------
-  const list = JSON.stringify(animationNames);
-  await writeFile(
-    path.join(DOCS, 'assets', 'animations.generated.js'),
-    `/*! Generated by tools/build.mjs for ${BRAND} v${VERSION} — do not edit. */\nwindow.INJECSIA_ANIMATIONS = ${list};\n`
-  );
+      stats.files.push({
+        name: fileName,
+        min: minName,
+        raw: Buffer.byteLength(css),
+        minified: Buffer.byteLength(min),
+        gzip: gzipSize(min),
+        gzipRaw: gzipSize(css),
+        sha256: sha256(css),
+        minSha256: sha256(min),
+        sri: sri384(css),
+        minSri: sri384(min),
+      });
+    }
 
-  const total = stats.files.find((file) => file.name === 'injecsia.css');
-  console.log(`${BRAND} v${VERSION} "${CODENAME}" build ${BUILD}`);
-  console.log(`  ${animationNames.length} keyframes, ${stats.classes} utility/component classes`);
-  console.log(`  full:      ${(fullCss.length / 1024).toFixed(1)} KB raw / ${(total.gzip / 1024).toFixed(1)} KB gzip`);
-  console.log(`  minified:  ${(Buffer.byteLength(fullMin) / 1024).toFixed(1)} KB`);
-  for (const file of stats.files) {
-    console.log(
-      `  ${file.name.padEnd(24)} ${(file.raw / 1024).toFixed(1).padStart(7)} KB raw  ${(file.gzip / 1024).toFixed(1).padStart(6)} KB gzip`
+    // The layer-only bundle is the full build with a different name.
+    const fullCss = assembled.get('injecsia.css');
+    const fullMin = assembled.get('injecsia.min.css');
+    await writeFile(path.join(stagingDir, 'injecsia.layers.css'), fullCss, 'utf8');
+
+    stats.classes = countClasses(fullMin);
+    stats.full = {
+      raw: Buffer.byteLength(fullCss),
+      gzip: gzipSize(fullMin),
+    };
+
+    const coreMin = Buffer.from(assembled.get('injecsia.core.min.css'), 'utf8');
+    const utilitiesMin = Buffer.from(assembled.get('injecsia.utilities.min.css'), 'utf8');
+    stats.corePlusUtilitiesGzip = gzipSize(Buffer.concat([coreMin, utilitiesMin]));
+
+    stats.files.sort((a, b) => b.raw - a.raw);
+    await writeFile(path.join(stagingDir, 'stats.json'), `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
+
+    await replaceDirAtomically(stagingDir, outDir);
+
+    // Atomic write for documentation animations helper
+    const list = JSON.stringify(animationNames);
+    const animJsTmp = path.join(
+      path.dirname(animJsPath),
+      `.animations.generated.${process.pid}.${Date.now()}.tmp`
     );
+    await writeFile(
+      animJsTmp,
+      `/*! Generated by tools/build.mjs for ${meta.brand} v${meta.version} — do not edit. */\nwindow.INJECSIA_ANIMATIONS = ${list};\n`,
+      'utf8'
+    );
+    await rename(animJsTmp, animJsPath);
+
+    if (!quiet) {
+      const total = stats.files.find((file) => file.name === 'injecsia.css');
+      console.log(`${meta.brand} v${meta.version} "${meta.codename}" build ${meta.build}`);
+      console.log(`  ${animationNames.length} keyframes, ${stats.classes} utility/component classes`);
+      console.log(`  full:      ${(fullCss.length / 1024).toFixed(1)} KB raw / ${(total.gzip / 1024).toFixed(1)} KB gzip`);
+      console.log(`  minified:  ${(Buffer.byteLength(fullMin) / 1024).toFixed(1)} KB`);
+      for (const file of stats.files) {
+        console.log(
+          `  ${file.name.padEnd(24)} ${(file.raw / 1024).toFixed(1).padStart(7)} KB raw  ${(file.gzip / 1024).toFixed(1).padStart(6)} KB gzip`
+        );
+      }
+    }
+
+    return stats;
+  } finally {
+    await rm(stagingDir, { recursive: true, force: true }).catch(() => {});
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+const isEntry = process.argv[1] && path.resolve(process.argv[1]) === THIS_FILE;
+if (isEntry) {
+  build().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

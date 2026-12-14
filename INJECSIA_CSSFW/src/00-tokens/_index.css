@@ -46,7 +46,7 @@
     --inj-color-bg-muted: #f1f5f9;
     --inj-color-fg: #0f172a;
     --inj-color-fg-muted: #475569;
-    --inj-color-fg-subtle: #64748b;
+    --inj-color-fg-subtle: #5b687a;
     --inj-color-border: #e2e8f0;
     --inj-color-border-strong: #cbd5e1;
 
@@ -264,7 +264,7 @@
       --inj-color-visited: oklch(49.6% 0.237 301.9);
       --inj-color-fg: oklch(20.8% 0.04 265.8);
       --inj-color-fg-muted: oklch(44.6% 0.037 257.3);
-      --inj-color-fg-subtle: oklch(55.4% 0.041 257.4);
+      --inj-color-fg-subtle: oklch(51.3% 0.033 256.6);
       --inj-color-bg: oklch(100% 0 0);
       --inj-color-bg-subtle: oklch(98.4% 0.003 247.9);
       --inj-color-bg-muted: oklch(96.8% 0.007 247.9);

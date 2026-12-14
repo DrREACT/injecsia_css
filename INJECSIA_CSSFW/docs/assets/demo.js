@@ -30,6 +30,9 @@
         document.documentElement.setAttribute('data-theme', value);
       }
       select.value = value;
+      document.querySelectorAll('[data-theme-set]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.getAttribute('data-theme-set') === value));
+      });
       try {
         localStorage.setItem(THEME_KEY, value);
       } catch {
@@ -284,6 +287,48 @@
     }
   }
 
+  /* --- Attribute hidden toggle ------------------------------------------ */
+  function initHiddenToggle() {
+    const toggle = document.getElementById('toggle-hidden');
+    const target = document.getElementById('hidden-target');
+    if (!toggle || !target) return;
+
+    toggle.addEventListener('click', () => {
+      target.hidden = !target.hidden;
+      toggle.setAttribute('aria-expanded', String(!target.hidden));
+    });
+  }
+
+  /* --- Elements custom-element & canvas demos --------------------------- */
+  function initElementsDemos() {
+    const template = document.getElementById('demo-card-template');
+    if (template && 'customElements' in window && !customElements.get('demo-card')) {
+      class DemoCard extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: 'open' }).append(template.content.cloneNode(true));
+        }
+      }
+      customElements.define('demo-card', DemoCard);
+    }
+
+    const canvas = document.getElementById('demo-canvas');
+    if (canvas && typeof canvas.getContext === 'function') {
+      const context = canvas.getContext('2d');
+      if (context) {
+        const gradient = context.createLinearGradient(0, 0, 400, 160);
+        gradient.addColorStop(0, '#4f46e5');
+        gradient.addColorStop(1, '#10b981');
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, 400, 160);
+        context.fillStyle = '#ffffff';
+        context.font = '600 22px system-ui, sans-serif';
+        context.textAlign = 'center';
+        context.fillText('canvas', 200, 90);
+      }
+    }
+  }
+
   function init() {
     initTheme();
     initTabs();
@@ -291,6 +336,8 @@
     initGallery();
     initCopy();
     initStateDemos();
+    initHiddenToggle();
+    initElementsDemos();
     initNav();
   }
 

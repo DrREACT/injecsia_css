@@ -19,3 +19,11 @@ Bu qovluq **INJECSIA_CSSFW (`!NJECS!A`)** layihəsi üzrə məcburi texniki sən
 - `STATUS.md` — Cari vəziyyət və növbəti işlər
 - `CHANGELOG.md` — Dəyişiklik tarixçəsi
 - `VERIFICATION.md` — Build, audit, test və server yoxlama nəticələri
+- `PROJECT_BASELINE.md` — Mərhələ 0: Tam inventarizasiya və ilkin baza
+- `SECURITY_REPORT.md` — Mərhələ 1: Təhlükəsizlik auditi və düzəlişlər
+- `ACCESSIBILITY_REPORT.md` — Mərhələ 4–5: WCAG 2.2 AA əlçatanlıq və responsivlik hesabatı
+- `PERFORMANCE_REPORT.md` — Mərhələ 5–6: Paket büdcələri və 107 animasiya auditi
+- `TEST_REPORT.md` — Mərhələ 8: Test strategiyası və faktiki icra nəticələri
+- `MASTER_AUDIT.md` — Mərhələ 12: Yekun mühəndislik auditi və buraxılış hazırlığı
+- `CHANGELOG_ENGINEERING.md` — Mühəndislik dəyişiklik jurnalı
+- `REFACTOR_ROADMAP.md` — Sonrakı təkmilləşdirmə yol xəritəsi

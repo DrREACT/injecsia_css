@@ -4,6 +4,18 @@ Bütün diqqətəlayiq dəyişikliklər bu faylda qeyd olunur.
 Format: [Keep a Changelog](https://keepachangelog.com/az/1.1.0/),
 versiyalama: [Semantic Versioning](https://semver.org/lang/az/).
 
+## [Unreleased] — Mühəndislik Sərtləşdirilməsi (v1.3.7 baza üzərində)
+
+### Təhlükəsizlik
+- `tools/serve.mjs`: `path.resolve` + `path.relative` + `fs.realpath()` symlink sərhədi, `GET`/`HEAD` metod məhdudiyyəti, `400`/`403`/`404`/`405` cavabları, directory listing/dotfile qadağası, `nosniff` və HTML CSP (`script-src 'self'`).
+- `docs/elements.html` və `docs/attributes.html` inline `<script>` blokları `docs/assets/demo.js`-ə köçürüldü, `srcdoc` iframe `sandbox=""` aldı.
+- `SECURITY.md` və `tests/security.test.mjs` əlavə olundu.
+
+### Əlçatanlıq, Temalar və Build
+- Light temada `--inj-color-fg-subtle` (`#5b687a` / `oklch(51.3% 0.033 256.6)`) ilə WCAG 2.2 AA (`5.17:1` `bg-muted` üzərində) bərpa edildi.
+- `auto` dark (`--inj-color-secondary-hover`) və `sepia` (`--inj-color-on-*`) token bərabərliyi tamamlandı; `docs/index.html` və `docs/elements.html` tək `<h1>` qaydasına gətirildi.
+- `tools/build.mjs`: atomik staging, `package.json` single-source-of-truth, deterministik `stats.json` (SHA-256 + SHA-384 SRI) və `tests/` altında 5 test dəsti (`smoke`, `security`, `tokens-themes`, `accessibility-animations`, `build-unit`).
+
 ## [1.3.7] — 2026-10-18 · "Delta" · build 3117
 
 ### Dəyişdirildi
@@ -110,5 +122,6 @@ versiyalama: [Semantic Versioning](https://semver.org/lang/az/).
 İlkin daxili buraxılış (əvvəlki UNICSS adı ilə): 11 layer, 107 keyframe,
 199 token, 5 tema, RTL, print və a11y əsasları.
 
-[1.3.7]: https://github.com/injecsia/injecsia/releases/tag/v1.3.7
-[1.0.0]: https://github.com/injecsia/injecsia/releases/tag/v1.0.0
+[unreleased]: https://github.com/DrREACT/INJECSIA_CSSFW/compare/v1.3.7...HEAD
+[1.3.7]: https://github.com/DrREACT/INJECSIA_CSSFW/releases/tag/v1.3.7
+[1.0.0]: https://github.com/DrREACT/INJECSIA_CSSFW/releases/tag/v1.0.0

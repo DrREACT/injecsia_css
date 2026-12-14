@@ -136,7 +136,7 @@
           </p>
 
           <div class="demo-element">
-            <h1>Başlıq 1 — səhifənin əsas ideyası</h1>
+            <p class="demo-h1-specimen" style="margin-block-end: 0.5em">Başlıq 1 — səhifənin əsas ideyası</p>
             <h2>Başlıq 2 — bölmə</h2>
             <h3>Başlıq 3 — alt bölmə</h3>
             <h4>Başlıq 4 — qrup</h4>
@@ -300,6 +300,7 @@ console.log(theme ?? 'auto');</code></pre>
               <span class="demo-element-label" style="margin-block-start: 1.5rem">iframe / srcdoc</span>
               <iframe
                 title="Iframe nümunəsi"
+                sandbox=""
                 srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;body style='margin:0;font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;background:%23eef2ff;color:%233730a3'&gt;&lt;strong&gt;iframe srcdoc&lt;/strong&gt;&lt;/body&gt;&lt;/html&gt;"
                 height="120"
               ></iframe>
@@ -738,32 +739,5 @@ console.log(theme ?? 'auto');</code></pre>
         Native popover. Yalnız atributlarla işləyir.
       </p>
     </div>
-
-    <script>
-      // Custom element for the slot demo.
-      class DemoCard extends HTMLElement {
-        constructor() {
-          super();
-          const template = document.getElementById('demo-card-template');
-          this.attachShadow({ mode: 'open' }).append(template.content.cloneNode(true));
-        }
-      }
-      customElements.define('demo-card', DemoCard);
-
-      // Canvas demo.
-      const canvas = document.getElementById('demo-canvas');
-      if (canvas) {
-        const context = canvas.getContext('2d');
-        const gradient = context.createLinearGradient(0, 0, 400, 160);
-        gradient.addColorStop(0, '#4f46e5');
-        gradient.addColorStop(1, '#10b981');
-        context.fillStyle = gradient;
-        context.fillRect(0, 0, 400, 160);
-        context.fillStyle = '#ffffff';
-        context.font = '600 22px system-ui, sans-serif';
-        context.textAlign = 'center';
-        context.fillText('canvas', 200, 90);
-      }
-    </script>
   </body>
 </html>

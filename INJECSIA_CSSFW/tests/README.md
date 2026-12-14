@@ -12,9 +12,13 @@ Bu, aşağıdakıları ardıcıl işlədir:
 
 | Mərhələ | Nə yoxlanır |
 |---------|-------------|
-| `tools/build.mjs` | bütün `dist/` faylları, 100+ keyframe, minify |
-| `tools/audit.mjs` | gzip büdcələri, layer sırası, docs bütövlüyü, coverage |
-| `tests/smoke.test.mjs` | CSS balansı, token istinadları, animasiya helper-ləri, link-lər |
+| `tools/build.mjs` | bütün `dist/` faylları (atomik staging), `107` keyframe, minify, deterministik `stats.json` |
+| `tools/audit.mjs` | 51 keyfiyyət qapısı: gzip büdcələri, 11 layer sırası, docs bütövlüyü, coverage |
+| `tests/smoke.test.mjs` | CSS balansı, token istinadları, animasiya helper-ləri, link-lər (13 test) |
+| `tests/security.test.mjs` | `serve.mjs` traversal/symlink/HTTP metod/header və docs XSS/CSP yoxlaması (9 test/subtest) |
+| `tests/tokens-themes.test.mjs` | 188/199 token tamlığı, 5 tema bərabərliyi, OKLCH→sRGB, WCAG 2.2 AA kontrastı (4 test) |
+| `tests/accessibility-animations.test.mjs` | tək `<h1>`, landmark-lar, 107 keyframe reflow/RTL/reduced-motion/2s təhlükəsizlik, büdcələr (3 test) |
+| `tests/build-unit.test.mjs` | `minify()` və `generate.mjs` vahid testləri + bit-bə-bit SHA-256 build təkrarlanabilirliyi (3 test) |
 
 `node:test` istifadə olunur — əlavə asılılıq yoxdur.
 

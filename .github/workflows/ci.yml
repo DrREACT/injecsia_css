@@ -1,0 +1,44 @@
+name: INJECSIA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, Audit & Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Build distribution bundles
+        working-directory: INJECSIA_CSSFW
+        run: npm run build
+
+      - name: Run quality gates and bundle budget audit
+        working-directory: INJECSIA_CSSFW
+        run: npm run audit
+
+      - name: Run full Node test suite (smoke, security, tokens/themes, a11y/animations, build/reproducibility)
+        working-directory: INJECSIA_CSSFW
+        run: npm run check
+
+      - name: Verify root workspace lint command
+        run: npm run lint

@@ -1,0 +1,64 @@
+name: INJECSIA Release Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Run npm publish (requires production environment approval and NPM_TOKEN secret)'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  release-verify:
+    name: Verify Reproducible Package & Dry-Run Pack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Run full build, audit, and 5 test suites
+        working-directory: INJECSIA_CSSFW
+        run: npm run check
+
+      - name: Verify npm package tarball contents (dry-run)
+        working-directory: INJECSIA_CSSFW
+        run: npm pack --dry-run .
+
+  publish:
+    name: Publish to npm (Manual Approval Required)
+    needs: release-verify
+    if: ${{ github.event.inputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Run pre-publish checks
+        working-directory: INJECSIA_CSSFW
+        run: npm run check
+
+      - name: Publish package
+        working-directory: INJECSIA_CSSFW
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish . --access public

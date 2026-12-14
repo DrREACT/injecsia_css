@@ -8,6 +8,10 @@
     "start": "node INJECSIA_CSSFW/tools/serve.mjs",
     "build": "node INJECSIA_CSSFW/tools/build.mjs",
     "test": "node --test INJECSIA_CSSFW/tests/smoke.test.mjs",
-    "lint": "node INJECSIA_CSSFW/tools/audit.mjs && node --test INJECSIA_CSSFW/tests/smoke.test.mjs"
+    "test:security": "node --test INJECSIA_CSSFW/tests/security.test.mjs",
+    "test:tokens": "node --test INJECSIA_CSSFW/tests/tokens-themes.test.mjs",
+    "test:a11y": "node --test INJECSIA_CSSFW/tests/accessibility-animations.test.mjs",
+    "test:build": "node --test INJECSIA_CSSFW/tests/build-unit.test.mjs",
+    "lint": "node INJECSIA_CSSFW/tools/audit.mjs && node --test INJECSIA_CSSFW/tests/smoke.test.mjs INJECSIA_CSSFW/tests/security.test.mjs INJECSIA_CSSFW/tests/tokens-themes.test.mjs INJECSIA_CSSFW/tests/accessibility-animations.test.mjs INJECSIA_CSSFW/tests/build-unit.test.mjs"
   }
 }

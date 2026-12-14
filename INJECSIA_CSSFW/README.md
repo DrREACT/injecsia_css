@@ -440,11 +440,15 @@ sadələşdirilmiş görünüş alır.
 ## Build və test
 
 ```bash
-npm run build     # dist/ + docs/assets/animations.generated.js
-npm run dev       # http://127.0.0.1:4173/docs/
-npm test          # node:test smoke testləri
-npm run audit     # ölçü büdcələri, layer, coverage yoxlamaları
-npm run check     # build + audit + test
+npm run build         # dist/ + docs/assets/animations.generated.js
+npm run dev           # http://127.0.0.1:3000/docs/
+npm test              # node:test smoke testləri
+npm run test:security # server və XSS/CSP təhlükəsizlik testləri
+npm run test:tokens   # token bərabərliyi və WCAG 2.2 AA kontrast testləri
+npm run test:a11y     # landmark, animasiya və büdcə testləri
+npm run test:build    # minifier, generator və təkrarlanabilirlik testləri
+npm run audit         # ölçü büdcələri, layer, coverage yoxlamaları
+npm run check         # build + audit + bütün test dəstləri
 ```
 
 Build **sıfır asılılıqla** işləyir: `tools/build.mjs` faylları birləşdirir və
@@ -457,12 +461,12 @@ utility-lərini generasiya edir. `npm install` lazım deyil.
 
 | Fayl | Raw | Gzip | Büdcə |
 |------|-----|------|-------|
-| `injecsia.core.css` | 55.3 KB | **8.1 KB** | ≤ 15 KB |
+| `injecsia.core.css` | 55.4 KB | **8.1 KB** | ≤ 15 KB |
 | `injecsia.utilities.css` | 142.7 KB | **17.9 KB** | — |
 | `injecsia.animations.css` | 59.5 KB | **6.2 KB** | — |
 | `injecsia.tokens.css` | 10.3 KB | **2.3 KB** | — |
-| `injecsia.css` (tam) | 260.6 KB | **29.3 KB** | — |
-| `injecsia.min.css` (tam) | 217.9 KB | **29.3 KB** | ≤ 50 KB |
+| `injecsia.css` (tam) | 260.8 KB | **29.3 KB** | — |
+| `injecsia.min.css` (tam) | 218.1 KB | **29.3 KB** | ≤ 50 KB |
 | core + utilities | — | **25.5 KB** | ≤ 30 KB |
 
 - **107** keyframe
@@ -476,7 +480,7 @@ utility-lərini generasiya edir. `npm install` lazım deyil.
 
 ```bash
 npm run dev
-# → http://127.0.0.1:4173/docs/
+# → http://127.0.0.1:3000/docs/
 ```
 
 | Səhifə | Məzmun |

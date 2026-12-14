@@ -4,6 +4,11 @@
   "description": "!NJECS!A (INJECSIA) — universal, classless-first CSS framework: semantic HTML, attribute-driven states, 100+ animations, layers and design tokens. Zero dependencies.",
   "license": "MIT",
   "author": "INFECSIA",
+  "injecsia": {
+    "displayName": "!NJECS!A",
+    "codename": "Delta",
+    "build": "3117"
+  },
   "type": "module",
   "main": "dist/injecsia.css",
   "style": "dist/injecsia.css",
@@ -14,10 +19,15 @@
     "./min": "./dist/injecsia.min.css",
     "./min.css": "./dist/injecsia.min.css",
     "./tokens.css": "./dist/injecsia.tokens.css",
+    "./tokens.min.css": "./dist/injecsia.tokens.min.css",
     "./reset.css": "./dist/injecsia.reset.css",
+    "./reset.min.css": "./dist/injecsia.reset.min.css",
     "./core.css": "./dist/injecsia.core.css",
+    "./core.min.css": "./dist/injecsia.core.min.css",
     "./utilities.css": "./dist/injecsia.utilities.css",
+    "./utilities.min.css": "./dist/injecsia.utilities.min.css",
     "./animations.css": "./dist/injecsia.animations.css",
+    "./animations.min.css": "./dist/injecsia.animations.min.css",
     "./layers.css": "./dist/injecsia.layers.css",
     "./package.json": "./package.json"
   },
@@ -25,6 +35,7 @@
     "dist",
     "src",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
@@ -36,8 +47,12 @@
     "dev": "node tools/serve.mjs",
     "start": "node tools/serve.mjs",
     "test": "node --test tests/smoke.test.mjs",
+    "test:security": "node --test tests/security.test.mjs",
+    "test:tokens": "node --test tests/tokens-themes.test.mjs",
+    "test:a11y": "node --test tests/accessibility-animations.test.mjs",
+    "test:build": "node --test tests/build-unit.test.mjs",
     "audit": "node tools/audit.mjs",
-    "check": "node tools/build.mjs && node tools/audit.mjs && node --test tests/smoke.test.mjs",
+    "check": "node tools/build.mjs && node tools/audit.mjs && node --test tests/smoke.test.mjs tests/security.test.mjs tests/tokens-themes.test.mjs tests/accessibility-animations.test.mjs tests/build-unit.test.mjs",
     "docs": "node tools/build.mjs"
   },
   "keywords": [
@@ -56,11 +71,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/injecsia/injecsia.git"
+    "url": "https://github.com/DrREACT/INJECSIA_CSSFW.git"
   },
-  "homepage": "https://github.com/injecsia/injecsia#readme",
+  "homepage": "https://github.com/DrREACT/INJECSIA_CSSFW#readme",
   "bugs": {
-    "url": "https://github.com/injecsia/injecsia/issues"
+    "url": "https://github.com/DrREACT/INJECSIA_CSSFW/issues"
   },
   "engines": {
     "node": ">=18"

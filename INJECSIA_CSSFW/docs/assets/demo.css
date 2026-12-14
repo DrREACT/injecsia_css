@@ -351,6 +351,17 @@ body {
 }
 
 /* --- Typography demo ---------------------------------------------------- */
+.demo-h1-specimen {
+  margin: 0;
+  color: var(--inj-color-fg);
+  font-family: var(--inj-font-display);
+  font-size: var(--inj-fs-4xl);
+  font-weight: var(--inj-fw-bold);
+  line-height: var(--inj-lh-tight);
+  letter-spacing: var(--inj-ls-tight);
+  text-wrap: balance;
+}
+
 .demo-type-stack > * + * {
   margin-block-start: var(--inj-space-4);
 }
@@ -795,6 +806,7 @@ body {
   .demo-gradient {
     background: none;
     color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
   }
 
   .demo-logo,
